@@ -1,0 +1,57 @@
+import React from 'react';
+import { Menu, Input, Button } from 'semantic-ui-react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { logoutUser } from '../services/authService';
+
+const Header = () => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    const result = await logoutUser();
+    if (result.success) {
+      navigate('/login');
+    }
+  };
+
+  const handleLogin = () => {
+    navigate('/login');
+  };
+
+  return (
+    <Menu inverted>
+      <Menu.Item header>DEV@Deakin</Menu.Item>
+      <Menu.Item style={{ flex: 1 }}>
+        <Input 
+          icon='search' 
+          placeholder='Search...' 
+          fluid
+        />
+      </Menu.Item>
+      <Menu.Menu position='right'>
+        {user ? (
+          <>
+            <Menu.Item>
+              Welcome, {user.email}
+            </Menu.Item>
+            <Menu.Item>
+              <Button color="red" size="small" onClick={handleLogout}>
+                Logout
+              </Button>
+            </Menu.Item>
+          </>
+        ) : (
+          <Menu.Item>
+            <Button color="blue" size="small" onClick={handleLogin}>
+              Login
+            </Button>
+          </Menu.Item>
+        )}
+        <Menu.Item>Post</Menu.Item>
+      </Menu.Menu>
+    </Menu>
+  );
+};
+
+export default Header;
