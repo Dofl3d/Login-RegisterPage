@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Container, Form, Button, Message, Header, Segment, Grid, Icon } from 'semantic-ui-react';
 import { registerUser } from '../services/authService';
 
+// Registration page component for new users. Integrates with Firebase Auth and Firestore.
 const Register = () => {
   const [formData, setFormData] = useState({
     firstName: '',
@@ -15,14 +16,16 @@ const Register = () => {
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
+  // Handle input changes and update form state
   const handleChange = (e, { name, value }) => {
     setFormData(prev => ({
       ...prev,
       [name]: value
     }));
-    setError('');
+    setError(''); // Clear error on change
   };
 
+  // Validate form fields before submitting
   const validateForm = () => {
     if (!formData.firstName || !formData.lastName || !formData.email || !formData.password || !formData.confirmPassword) {
       setError('Please fill in all fields');
@@ -39,20 +42,24 @@ const Register = () => {
     return true;
   };
 
+  // Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validateForm()) {
       return;
     }
-    setLoading(true);
+    setLoading(true); // Show loading spinner
+    // Call registerUser from authService to create user in Firebase
     const result = await registerUser(formData);
     if (result.success) {
-      navigate('/login', { 
-        state: { 
-          message: 'Registration successful! Please sign in with your credentials.' 
-        } 
+      // On success, redirect to login page with a message
+      navigate('/login', {
+        state: {
+          message: 'Registration successful! Please sign in with your credentials.'
+        }
       });
     } else {
+      // Show error message from Firebase
       setError(result.error);
     }
     setLoading(false);
@@ -129,10 +136,10 @@ const Register = () => {
                 onChange={handleChange}
                 required
               />
-              <Button 
-                color="teal" 
-                fluid 
-                size="large" 
+              <Button
+                color="teal"
+                fluid
+                size="large"
                 type="submit"
                 loading={loading}
                 disabled={loading}

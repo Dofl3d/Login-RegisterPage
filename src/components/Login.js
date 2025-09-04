@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Container, Form, Button, Message, Header, Segment, Grid, Icon } from 'semantic-ui-react';
 import { loginUser } from '../services/authService';
 
+// Login page component for existing users. Integrates with Firebase Auth.
 const Login = () => {
   const [formData, setFormData] = useState({
     email: '',
@@ -12,25 +13,31 @@ const Login = () => {
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
+  // Handle input changes and update form state
   const handleChange = (e, { name, value }) => {
     setFormData(prev => ({
       ...prev,
       [name]: value
     }));
-    setError('');
+    setError(''); // Clear error on change
   };
 
+  // Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
+    // Validate that both fields are filled
     if (!formData.email || !formData.password) {
       setError('Please fill in all fields');
       return;
     }
-    setLoading(true);
+    setLoading(true); // Show loading spinner
+    // Call loginUser from authService to sign in with Firebase
     const result = await loginUser(formData.email, formData.password);
     if (result.success) {
+      // On success, redirect to home page
       navigate('/home');
     } else {
+      // Show error message from Firebase
       setError(result.error);
     }
     setLoading(false);

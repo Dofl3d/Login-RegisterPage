@@ -8,30 +8,32 @@ import { doc, setDoc, getDoc } from 'firebase/firestore';
 import bcrypt from 'bcryptjs';
 import { auth, db } from '../firebase/config';
 
-// Hash password using bcrypt
+// Handles user registration, login, logout, and authentication state using Firebase Auth and Firestore.
+
+// Hashes a password using bcrypt before storing in Firestore
 export const hashPassword = async (password) => {
   const saltRounds = 10;
   return await bcrypt.hash(password, saltRounds);
 };
 
-// Verify password
+// Verifies a password against a hashed password (not used in login, but useful for custom logic)
 export const verifyPassword = async (password, hashedPassword) => {
   return await bcrypt.compare(password, hashedPassword);
 };
 
-// Register new user
+// Registers a new user with Firebase Auth and stores additional info in Firestore
 export const registerUser = async (userData) => {
   try {
     const { email, password, firstName, lastName } = userData;
     
-    // Create user with Firebase Auth
+    // Create user in Firebase Authentication
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
     
-    // Hash the password before storing
+    // Hash the password before saving to Firestore (extra security)
     const hashedPassword = await hashPassword(password);
     
-    // Store user data in Firestore
+    // Store user profile in Firestore under 'users' collection
     await setDoc(doc(db, 'users', user.uid), {
       firstName,
       lastName,
@@ -43,16 +45,19 @@ export const registerUser = async (userData) => {
     
     return { success: true, user };
   } catch (error) {
+    // Return error message if registration fails
     return { success: false, error: error.message };
   }
 };
 
-// Login user
+// Logs in a user using Firebase Authentication
 export const loginUser = async (email, password) => {
   try {
+    // Attempt to sign in with email and password
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
     return { success: true, user: userCredential.user };
   } catch (error) {
+    // Handle common Firebase Auth errors
     let errorMessage = 'Login failed. Please check your credentials.';
     
     if (error.code === 'auth/user-not-found') {
@@ -67,7 +72,7 @@ export const loginUser = async (email, password) => {
   }
 };
 
-// Logout user
+// Logs out the current user
 export const logoutUser = async () => {
   try {
     await signOut(auth);
@@ -77,7 +82,7 @@ export const logoutUser = async () => {
   }
 };
 
-// Auth state observer
+// Observes authentication state changes (used in AuthContext)
 export const onAuthStateChange = (callback) => {
   return onAuthStateChanged(auth, callback);
 };
