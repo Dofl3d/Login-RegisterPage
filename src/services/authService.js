@@ -4,7 +4,7 @@ import {
   signOut,
   onAuthStateChanged 
 } from 'firebase/auth';
-import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { doc, setDoc } from 'firebase/firestore';
 import bcrypt from 'bcryptjs';
 import { auth, db } from '../firebase/config';
 

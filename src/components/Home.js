@@ -1,8 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Container, Button, Header, Message } from 'semantic-ui-react';
-import { useAuth } from '../context/AuthContext';
-import { logoutUser } from '../services/authService';
+// ...existing code...
 // Import your existing components
 import AppHeader from './Header';
 import Banner from './Banner';
